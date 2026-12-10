@@ -164,3 +164,24 @@ button:hover { filter: brightness(1.15); }
   0% { opacity: 0; filter: brightness(2); }
   100% { opacity: 1; }
 }
+
+.final-flavor { margin: 0 0 14px; opacity: .9; }
+.final-score {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.final-score > div {
+  flex: 1;
+  background: rgba(255,255,255,.1);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.final-label { font-size: .8rem; opacity: .75; }
+.final-value { font-size: 1.6rem; font-weight: 800; color: #ffe9a8; }
+.final-record { text-align: center; font-weight: 800; color: #ffd54a; margin: 0 0 14px; }
+.final-record.hidden { display: none; }

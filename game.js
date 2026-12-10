@@ -272,11 +272,29 @@
       await sleep(400);
     }
     if (moves <= 0) {
-      messageEl.textContent = "Финал! Твой счёт: " + score + " 💍";
-      busy = true;
+      showGameOver();
       return;
     }
     busy = false;
+  }
+
+  const gameoverModalEl = document.getElementById("gameover-modal");
+  const playAgainBtn = document.getElementById("play-again");
+
+  function showGameOver() {
+    busy = true;
+    const prevBest = best();
+    if (score > prevBest) setBest(score);
+    const flavor = score >= 2000
+      ? "💍 Виктор: «Ты показал мне лучшее выступление в моей жизни!»"
+      : score >= 1000
+        ? "⛸️ Юрий: «Я сам выбрал этот лёд — и я его покорил!»"
+        : "🐷 Вичан: «В следующий раз точно кацудон!»";
+    document.getElementById("final-flavor").textContent = flavor;
+    document.getElementById("final-score").textContent = score;
+    document.getElementById("final-best").textContent = Math.max(prevBest, score);
+    document.getElementById("final-record").classList.toggle("hidden", score <= prevBest);
+    gameoverModalEl.classList.remove("hidden");
   }
 
   function posFromCell(el) {
@@ -459,6 +477,10 @@
   boardEl.addEventListener("pointerup", onPointerUp);
   boardEl.addEventListener("pointercancel", () => { dragStart = null; });
   restartBtn.addEventListener("click", newGame);
+  playAgainBtn.addEventListener("click", () => {
+    gameoverModalEl.classList.add("hidden");
+    newGame();
+  });
 
   newGame();
 })();

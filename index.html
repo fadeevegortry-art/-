@@ -50,6 +50,24 @@
       <button id="close-modal">Закрыть</button>
     </div>
   </div>
+  <div id="gameover-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>🏁 Финал</h2>
+      <p id="final-flavor" class="final-flavor"></p>
+      <div class="final-score">
+        <div>
+          <span class="final-label">Очки</span>
+          <span class="final-value" id="final-score">0</span>
+        </div>
+        <div>
+          <span class="final-label">Рекорд</span>
+          <span class="final-value" id="final-best">0</span>
+        </div>
+      </div>
+      <p id="final-record" class="final-record hidden">🏆 Новый рекорд!</p>
+      <button id="play-again">⛸️ Играть снова</button>
+    </div>
+  </div>
   <div id="board" class="board" aria-label="Игровое поле"></div>
   <p id="message" class="message"></p>
   <p class="legend">
@@ -58,6 +76,6 @@
     <br>Управление: свайп по тайлу или два тапа по соседним.
   </p>
 </div>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

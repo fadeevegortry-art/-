@@ -138,3 +138,29 @@ button:hover { filter: brightness(1.15); }
 .ability button { margin-left: auto; flex-shrink: 0; }
 .ability button:disabled { opacity: .4; cursor: not-allowed; }
 .ability-note { font-size: .8rem; opacity: .8; margin-bottom: 14px; }
+
+.board { position: relative; }
+.cell.homelander {
+  background: #ff3b30;
+  box-shadow: 0 0 18px #ff3b30;
+  animation: shake .5s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-4deg); }
+  75% { transform: translateX(3px) rotate(4deg); }
+}
+.beam {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, #ff2d2d, #fff, #ff2d2d, transparent);
+  box-shadow: 0 0 12px #ff2d2d;
+  border-radius: 4px;
+  animation: beamIn .2s ease both;
+  pointer-events: none;
+}
+.beam-h { left: 0; right: 0; height: 6px; transform: translateY(-50%); }
+.beam-v { top: 0; bottom: 0; width: 6px; transform: translateX(-50%); background: linear-gradient(180deg, transparent, #ff2d2d, #fff, #ff2d2d, transparent); }
+@keyframes beamIn {
+  0% { opacity: 0; filter: brightness(2); }
+  100% { opacity: 1; }
+}

@@ -142,6 +142,23 @@
     return boardEl.children[r * SIZE + c];
   }
 
+  function showBeam(r, c) {
+    const cell = cellAt(r, c);
+    if (!cell) return;
+    const h = document.createElement("div");
+    h.className = "beam beam-h";
+    h.style.top = (cell.offsetTop + cell.offsetHeight / 2) + "px";
+    const v = document.createElement("div");
+    v.className = "beam beam-v";
+    v.style.left = (cell.offsetLeft + cell.offsetWidth / 2) + "px";
+    boardEl.appendChild(h);
+    boardEl.appendChild(v);
+  }
+
+  function hideBeams() {
+    boardEl.querySelectorAll(".beam").forEach(b => b.remove());
+  }
+
   async function resolveBoard() {
     let cascade = 0;
     for (;;) {
@@ -163,6 +180,22 @@
         ? "🦸 Хоумлендер: «Вы не герои. Я — герой!» 👁️🔥"
         : cascade > 1 ? "Каскад x" + cascade + "!" : "";
       await sleep(150);
+      for (const [sr, sc] of specials) {
+        const el = cellAt(sr, sc);
+        if (el) {
+          el.textContent = "🦸";
+          el.classList.remove("marked");
+          el.classList.add("homelander");
+        }
+      }
+      if (specials.length) {
+        await sleep(600);
+        for (const [sr, sc] of specials) {
+          showBeam(sr, sc);
+        }
+        await sleep(450);
+        hideBeams();
+      }
       for (const key of set) {
         const [r, c] = key.split(",").map(Number);
         const el = cellAt(r, c);

@@ -250,11 +250,6 @@
     return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
   }
 
-  function cellFromPoint(x, y) {
-    const el = document.elementFromPoint(x, y);
-    return el && el.classList.contains("cell") ? el : null;
-  }
-
   function onPointerDown(e) {
     if (busy || e.button > 0) return;
     const cell = e.target.closest(".cell");
@@ -265,12 +260,23 @@
 
   function onPointerMove(e) {
     if (!dragStart || dragHandled || busy) return;
-    const cellEl = cellFromPoint(e.clientX, e.clientY);
-    if (!cellEl || !adjacent(dragStart.pos, posFromCell(cellEl))) return;
+    const rect = boardEl.getBoundingClientRect();
+    const cellSize = rect.width / SIZE;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (Math.abs(dx) < cellSize * SWIPE_RATIO && Math.abs(dy) < cellSize * SWIPE_RATIO) return;
+    const start = dragStart.pos;
+    let target;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      target = { r: start.r, c: start.c + (dx > 0 ? 1 : -1) };
+    } else {
+      target = { r: start.r + (dy > 0 ? 1 : -1), c: start.c };
+    }
+    if (target.r < 0 || target.r >= SIZE || target.c < 0 || target.c >= SIZE) return;
     dragHandled = true;
     clearSelection();
-    tryMove(dragStart.pos, posFromCell(cellEl));
     dragStart = null;
+    tryMove(start, target);
   }
 
   function onPointerUp(e) {
@@ -313,10 +319,107 @@
     busy = false;
     selected = null;
     dragStart = null;
+    usedShuffle = false;
+    usedAgape = false;
     messageEl.textContent = "";
     buildGrid();
     render(true);
+    updateAbilityButtons();
   }
+
+  function findValidMove() {
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (c + 1 < SIZE) {
+          swap({ r, c }, { r, c: c + 1 });
+          const ok = findMatches().length > 0;
+          swap({ r, c }, { r, c: c + 1 });
+          if (ok) return [{ r, c }, { r, c: c + 1 }];
+        }
+        if (r + 1 < SIZE) {
+          swap({ r, c }, { r: r + 1, c });
+          const ok = findMatches().length > 0;
+          swap({ r, c }, { r: r + 1, c });
+          if (ok) return [{ r, c }, { r: r + 1, c }];
+        }
+      }
+    }
+    return null;
+  }
+
+  let usedShuffle = false;
+  let usedAgape = false;
+  const modalEl = document.getElementById("ability-modal");
+  const abilitiesBtn = document.getElementById("abilities");
+  const closeModalBtn = document.getElementById("close-modal");
+
+  function updateAbilityButtons() {
+    modalEl.querySelectorAll("[data-ability]").forEach(btn => {
+      if (btn.dataset.ability === "shuffle") btn.disabled = usedShuffle;
+      if (btn.dataset.ability === "agape") btn.disabled = usedAgape;
+    });
+  }
+
+  async function useHint() {
+    const move = findValidMove();
+    if (!move) {
+      messageEl.textContent = "Ходов нет… поле само перемешается!";
+      await useShuffle(true);
+      return;
+    }
+    for (const pos of move) {
+      const el = cellAt(pos.r, pos.c);
+      if (el) el.classList.add("marked");
+    }
+    messageEl.textContent = "🐷 Юрий: «Попробуй вот эти два!»";
+    await sleep(1500);
+    for (const pos of move) {
+      const el = cellAt(pos.r, pos.c);
+      if (el) el.classList.remove("marked");
+    }
+  }
+
+  async function useShuffle(free) {
+    if (!free) {
+      if (usedShuffle || busy) return;
+      usedShuffle = true;
+    }
+    do {
+      buildGrid();
+    } while (!hasAnyValidMove());
+    render(true);
+    messageEl.textContent = "🎷 Уррийо: «Вращение льда!»";
+    await sleep(400);
+    await resolveBoard();
+    updateAbilityButtons();
+  }
+
+  function useAgape() {
+    if (usedAgape || busy) return;
+    usedAgape = true;
+    moves += 5;
+    render();
+    messageEl.textContent = "🌹 Агапэ: +5 ходов!";
+    updateAbilityButtons();
+  }
+
+  function onAbility(e) {
+    const btn = e.target.closest("[data-ability]");
+    if (!btn || busy) return;
+    if (btn.dataset.ability === "hint") useHint();
+    if (btn.dataset.ability === "shuffle") useShuffle(false);
+    if (btn.dataset.ability === "agape") useAgape();
+  }
+
+  abilitiesBtn.addEventListener("click", () => {
+    updateAbilityButtons();
+    modalEl.classList.remove("hidden");
+  });
+  closeModalBtn.addEventListener("click", () => modalEl.classList.add("hidden"));
+  modalEl.addEventListener("click", e => {
+    if (e.target === modalEl) modalEl.classList.add("hidden");
+  });
+  modalEl.addEventListener("click", onAbility);
 
   boardEl.addEventListener("pointerdown", onPointerDown);
   boardEl.addEventListener("pointermove", onPointerMove);

@@ -17,6 +17,38 @@
     <div class="hud-item">Рекорд: <span id="best">0</span></div>
     <div class="hud-item">Ходы: <span id="moves">25</span></div>
     <button id="restart">Заново</button>
+    <button id="abilities">🎭 Способности</button>
+  </div>
+  <div id="ability-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>🎭 Способности</h2>
+      <div class="ability">
+        <span class="ability-icon">🐷</span>
+        <div>
+          <strong>Подсказка Юрия</strong>
+          <p>Подсвечивает возможный ход. Бесконечно.</p>
+        </div>
+        <button data-ability="hint">Использовать</button>
+      </div>
+      <div class="ability">
+        <span class="ability-icon">🎷</span>
+        <div>
+          <strong>Вращение льда</strong>
+          <p>Перемешивает всё поле. Один раз за игру.</p>
+        </div>
+        <button data-ability="shuffle">Использовать</button>
+      </div>
+      <div class="ability">
+        <span class="ability-icon">🌹</span>
+        <div>
+          <strong>Агапэ</strong>
+          <p>+5 ходов. Один раз за игру.</p>
+        </div>
+        <button data-ability="agape">Использовать</button>
+      </div>
+      <p class="ability-note">🦸 Хоумлендер не способность, а супер-тайл: собери 4+ в ряд — он выжжет строку и столбец лазером 👁️🔥</p>
+      <button id="close-modal">Закрыть</button>
+    </div>
   </div>
   <div id="board" class="board" aria-label="Игровое поле"></div>
   <p id="message" class="message"></p>
@@ -26,6 +58,6 @@
     <br>Управление: свайп по тайлу или два тапа по соседним.
   </p>
 </div>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

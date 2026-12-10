@@ -103,3 +103,38 @@ button:hover { filter: brightness(1.15); }
   opacity: .85;
   line-height: 1.6;
 }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 16px;
+}
+.modal.hidden { display: none; }
+.modal-card {
+  background: #16324f;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 420px;
+  width: 100%;
+}
+.modal-card h2 { margin: 0 0 14px; }
+.ability {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.ability-icon { font-size: 28px; }
+.ability p { margin: 2px 0 0; font-size: .85rem; opacity: .85; }
+.ability button { margin-left: auto; flex-shrink: 0; }
+.ability button:disabled { opacity: .4; cursor: not-allowed; }
+.ability-note { font-size: .8rem; opacity: .8; margin-bottom: 14px; }

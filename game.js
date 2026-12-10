@@ -155,20 +155,26 @@
         allCells.push(...homelanderBlast(sr, sc));
       }
       const set = clearCells(allCells);
-      for (const key of set) {
-        const [r, c] = key.split(",").map(Number);
+      for (const [r, c] of matches) {
         const el = cellAt(r, c);
-        if (el) {
-          el.classList.add(specials.some(([sr, sc]) => sr === r && sc === c) ? "laser" : "clearing");
-        }
+        if (el) el.classList.add("marked");
       }
       messageEl.textContent = specials.length
         ? "🦸 Хоумлендер: «Вы не герои. Я — герой!» 👁️🔥"
         : cascade > 1 ? "Каскад x" + cascade + "!" : "";
-      await sleep(320);
+      await sleep(150);
+      for (const key of set) {
+        const [r, c] = key.split(",").map(Number);
+        const el = cellAt(r, c);
+        if (el) {
+          el.classList.remove("marked");
+          el.classList.add(specials.some(([sr, sc]) => sr === r && sc === c) ? "laser" : "clearing");
+        }
+      }
+      await sleep(250);
       collapse();
       render(true);
-      await sleep(200);
+      await sleep(150);
     }
     if (score > best()) setBest(score);
     render();

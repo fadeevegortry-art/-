@@ -80,7 +80,8 @@ button:hover { filter: brightness(1.15); }
   40% { background: #ff2d2d; box-shadow: 0 0 24px #ff2d2d; }
   100% { background: #fff; }
 }
-.cell.clearing { animation: pop .3s ease forwards; }
+.cell.clearing { animation: pop .25s ease forwards; }
+.cell.marked { box-shadow: 0 0 0 3px #ffd54a; }
 .cell.drop { animation: dropIn .28s ease both; }
 @keyframes dropIn {
   0% { transform: translateY(-40%) scale(.8); opacity: 0; }

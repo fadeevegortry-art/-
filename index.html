@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Юрий на льду: Три в ряд</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ice-rink">
+  <header>
+    <h1>⛸️ Юрий на льду: Три в ряд</h1>
+    <p class="tagline">Собирай элементы программ — а Хоумлендер выжжет всё лазером 👁️🔥</p>
+  </header>
+  <div class="hud">
+    <div class="hud-item">Очки: <span id="score">0</span></div>
+    <div class="hud-item">Рекорд: <span id="best">0</span></div>
+    <div class="hud-item">Ходы: <span id="moves">25</span></div>
+    <button id="restart">Заново</button>
+  </div>
+  <div id="board" class="board" aria-label="Игровое поле"></div>
+  <p id="message" class="message"></p>
+  <p class="legend">
+    ⛸️ Конёк · 🐷 Вичан · 🍖 Кацудон · 🌹 Агапэ · 🎷 Уррийо · 💍 Виктор ·
+    <strong>🦸 Хоумлендер</strong> — собери 4+ в ряд, чтобы призвать его; он выжигает строку и столбец лазером!
+  </p>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

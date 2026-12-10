@@ -53,7 +53,7 @@ button:hover { filter: brightness(1.15); }
   border-radius: 14px;
   padding: 8px;
   box-shadow: 0 10px 30px rgba(0,0,0,.45);
-  touch-action: manipulation;
+  touch-action: none;
 }
 .cell {
   aspect-ratio: 1;
@@ -81,6 +81,11 @@ button:hover { filter: brightness(1.15); }
   100% { background: #fff; }
 }
 .cell.clearing { animation: pop .3s ease forwards; }
+.cell.drop { animation: dropIn .28s ease both; }
+@keyframes dropIn {
+  0% { transform: translateY(-40%) scale(.8); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
 @keyframes pop {
   100% { transform: scale(0); opacity: 0; }
 }

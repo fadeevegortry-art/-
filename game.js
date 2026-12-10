@@ -3,8 +3,8 @@
 
   const SIZE = 8;
   const TYPES = ["⛸️", "🐷", "🍖", "🌹", "🎷", "💍"];
-  const HOMELANDER = "🦸";
   const TOTAL_MOVES = 25;
+  const SWIPE_RATIO = 0.35;
 
   const boardEl = document.getElementById("board");
   const scoreEl = document.getElementById("score");
@@ -18,6 +18,8 @@
   let moves = TOTAL_MOVES;
   let busy = false;
   let selected = null;
+  let dragStart = null;
+  let dragHandled = false;
 
   function best() { return Number(localStorage.getItem("yoi-best") || 0); }
   function setBest(v) { localStorage.setItem("yoi-best", v); }
@@ -33,7 +35,7 @@
         do {
           t = randType();
         } while (createsImmediateMatch(r, c, t));
-        grid[r][c] = { type: t, special: false };
+        grid[r][c] = { type: t };
       }
     }
   }
@@ -44,14 +46,14 @@
     return false;
   }
 
-  function render() {
+  function render(animateDrop) {
     boardEl.innerHTML = "";
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
         const cell = document.createElement("div");
-        cell.className = "cell";
+        cell.className = "cell" + (animateDrop ? " drop" : "");
+        cell.style.animationDelay = (r * 25) + "ms";
         cell.textContent = grid[r][c].type;
-        if (grid[r][c].special) cell.classList.add("special");
         cell.dataset.r = r;
         cell.dataset.c = c;
         boardEl.appendChild(cell);
@@ -67,7 +69,7 @@
     for (let r = 0; r < SIZE; r++) {
       let run = 1;
       for (let c = 1; c <= SIZE; c++) {
-        const same = c < SIZE && grid[r][c].type === grid[r][c - 1].type && !grid[r][c].special;
+        const same = c < SIZE && grid[r][c].type === grid[r][c - 1].type;
         if (same) run++;
         else {
           if (run >= 3) for (let k = c - run; k < c; k++) matches.push([r, k]);
@@ -78,7 +80,7 @@
     for (let c = 0; c < SIZE; c++) {
       let run = 1;
       for (let r = 1; r <= SIZE; r++) {
-        const same = r < SIZE && grid[r][c].type === grid[r - 1][c].type && !grid[r][c].special;
+        const same = r < SIZE && grid[r][c].type === grid[r - 1][c].type;
         if (same) run++;
         else {
           if (run >= 3) for (let k = r - run; k < r; k++) matches.push([k, c]);
@@ -104,7 +106,8 @@
 
   function clearCells(cells) {
     const set = new Set(cells.map(([r, c]) => r + "," + c));
-    for (const [r, c] of set) {
+    for (const key of set) {
+      const [r, c] = key.split(",").map(Number);
       grid[r][c].type = null;
     }
     return set;
@@ -120,7 +123,7 @@
         }
       }
       for (let r = write; r >= 0; r--) {
-        grid[r][c] = { type: randType(), special: false };
+        grid[r][c] = { type: randType() };
       }
     }
   }
@@ -164,8 +167,8 @@
         : cascade > 1 ? "Каскад x" + cascade + "!" : "";
       await sleep(320);
       collapse();
-      render();
-      await sleep(120);
+      render(true);
+      await sleep(200);
     }
     if (score > best()) setBest(score);
     render();
@@ -201,44 +204,33 @@
     return false;
   }
 
-  async function onCellClick(e) {
-    if (busy) return;
-    const cell = e.target.closest(".cell");
-    if (!cell) return;
-    const pos = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+  function clearSelection() {
+    if (selected) {
+      const el = cellAt(selected.r, selected.c);
+      if (el) el.classList.remove("selected");
+      selected = null;
+    }
+  }
 
-    if (!selected) {
-      selected = pos;
-      cell.classList.add("selected");
-      return;
-    }
-    const prevEl = cellAt(selected.r, selected.c);
-    prevEl.classList.remove("selected");
-    if (!adjacent(selected, pos)) {
-      selected = pos;
-      cell.classList.add("selected");
-      return;
-    }
+  async function tryMove(a, b) {
     busy = true;
-    const a = selected;
-    selected = null;
-    swap(a, pos);
+    swap(a, b);
     render();
     await sleep(150);
     if (!findMatches().length) {
-      swap(a, pos);
+      swap(a, b);
       render();
       messageEl.textContent = "Виктор: «Покажи мне агапэ… а не это.»";
       busy = false;
       return;
     }
     moves--;
-    score += 0;
     await resolveBoard();
     if (!hasAnyValidMove()) {
       messageEl.textContent = "Нет ходов — лёд заливаем заново!";
       buildGrid();
-      render();
+      render(true);
+      await sleep(400);
     }
     if (moves <= 0) {
       messageEl.textContent = "Финал! Твой счёт: " + score + " 💍";
@@ -248,17 +240,82 @@
     busy = false;
   }
 
+  function posFromCell(el) {
+    return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
+  }
+
+  function cellFromPoint(x, y) {
+    const el = document.elementFromPoint(x, y);
+    return el && el.classList.contains("cell") ? el : null;
+  }
+
+  function onPointerDown(e) {
+    if (busy || e.button > 0) return;
+    const cell = e.target.closest(".cell");
+    if (!cell) return;
+    dragStart = { x: e.clientX, y: e.clientY, pos: posFromCell(cell) };
+    dragHandled = false;
+  }
+
+  function onPointerMove(e) {
+    if (!dragStart || dragHandled || busy) return;
+    const cellEl = cellFromPoint(e.clientX, e.clientY);
+    if (!cellEl || !adjacent(dragStart.pos, posFromCell(cellEl))) return;
+    dragHandled = true;
+    clearSelection();
+    tryMove(dragStart.pos, posFromCell(cellEl));
+    dragStart = null;
+  }
+
+  function onPointerUp(e) {
+    if (!dragStart) return;
+    const start = dragStart;
+    dragStart = null;
+    if (dragHandled || busy) return;
+    const cell = e.target.closest(".cell");
+    if (cell) handleClick(posFromCell(cell));
+    else if (selected) {
+      cellAt(start.pos.r, start.pos.c).classList.remove("selected");
+      selected = null;
+    }
+  }
+
+  function handleClick(pos) {
+    if (busy) return;
+    if (!selected) {
+      selected = pos;
+      const el = cellAt(pos.r, pos.c);
+      if (el) el.classList.add("selected");
+      return;
+    }
+    const prevEl = cellAt(selected.r, selected.c);
+    prevEl.classList.remove("selected");
+    if (!adjacent(selected, pos)) {
+      selected = pos;
+      const el = cellAt(pos.r, pos.c);
+      if (el) el.classList.add("selected");
+      return;
+    }
+    const a = selected;
+    selected = null;
+    tryMove(a, pos);
+  }
+
   function newGame() {
     score = 0;
     moves = TOTAL_MOVES;
     busy = false;
     selected = null;
+    dragStart = null;
     messageEl.textContent = "";
     buildGrid();
-    render();
+    render(true);
   }
 
-  boardEl.addEventListener("click", onCellClick);
+  boardEl.addEventListener("pointerdown", onPointerDown);
+  boardEl.addEventListener("pointermove", onPointerMove);
+  boardEl.addEventListener("pointerup", onPointerUp);
+  boardEl.addEventListener("pointercancel", () => { dragStart = null; });
   restartBtn.addEventListener("click", newGame);
 
   newGame();
